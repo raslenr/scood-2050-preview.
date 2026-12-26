@@ -144,8 +144,11 @@ export default function Admin() {
     } catch (error) {
       setAuthenticated(false);
       setLoading(false);
+      const rawMessage = error instanceof Error ? error.message : "Manager sign-in failed.";
       setAuthError(
-        error instanceof Error ? error.message : "Manager sign-in failed."
+        /invalid login credentials/i.test(rawMessage)
+          ? "The manager email or password is incorrect. Check the credentials and try again."
+          : rawMessage
       );
     } finally {
       setAuthSubmitting(false);
