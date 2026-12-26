@@ -23,6 +23,9 @@ The current database role constraint supports 'manager' and 'admin'. 'crew' is N
 EMAIL DELIVERY:
 - Supabase's built-in email sender is rate-limited and is not suitable for repeated production signup, confirmation or password-reset traffic.
 - Configure a verified custom SMTP provider in Supabase Dashboard > Authentication > SMTP Settings.
+
+- The built-in Supabase sender is development-only: it may send only to addresses belonging to the Supabase organization's team and has a low project-wide hourly email quota.
+- A custom SMTP provider is required to deliver signup confirmations and password-reset emails to normal customers. Upgrading the Supabase plan alone does not remove the built-in sender restriction.
 - Verify the sender domain and its SPF/DKIM records with the email provider before testing.
 - Keep SMTP credentials only in Supabase's protected SMTP configuration. Never put them in VITE_* variables, frontend source, GitHub, or chat.
 - Add the exact local development origin and deployed application origin to Authentication > URL Configuration > Redirect URLs. Do not use a wildcard redirect.
