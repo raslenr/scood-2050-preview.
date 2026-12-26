@@ -225,3 +225,19 @@ grant execute on function public.track_customer_order(uuid, text) to anon, authe
 
 -- Deliberately do NOT grant anon SELECT on public.orders or public.order_items.
 -- Manager SELECT remains governed by existing authenticated RLS policies.
+
+-- Low-risk hardening for existing internal helper functions flagged by the
+-- Security Advisor. These functions are currently executable only by postgres;
+-- pinning search_path removes object-resolution ambiguity without changing
+-- their authorization logic or return values.
+alter function public.club_admin_summary_internal()
+  set search_path = pg_catalog, public, auth, private;
+
+alter function public.club_record_payment_internal(uuid)
+  set search_path = pg_catalog, public, auth, private;
+
+alter function public.club_resolve_claim_internal(uuid, boolean)
+  set search_path = pg_catalog, public, auth, private;
+
+alter function public.club_reverse_payment_internal(uuid)
+  set search_path = pg_catalog, public, auth, private;
