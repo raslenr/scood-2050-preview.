@@ -1,0 +1,8 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "scood-2050-preview",
+  "compatibility_date": "2026-12-26",
+  "assets": {
+    "directory": "./dist"
+  }
+}
