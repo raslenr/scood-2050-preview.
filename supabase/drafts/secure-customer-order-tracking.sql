@@ -8,6 +8,10 @@
 -- This draft keeps orders/order_items private and gives each customer order a
 -- high-entropy bearer token. Only SHA-256(token) is stored. The tracking RPC
 -- returns order number, status and creation time; it never returns customer PII.
+--
+-- Assumption to verify before applying: the private schema is not in the project's
+-- PostgREST exposed-schema list. The app's existing private.is_scood_manager()
+-- helper indicates this is already the intended internal schema.
 
 create table if not exists private.order_tracking_tokens (
   token_hash bytea primary key,
@@ -25,9 +29,8 @@ create index if not exists order_tracking_tokens_expires_at_idx
 alter table private.order_tracking_tokens enable row level security;
 revoke all on table private.order_tracking_tokens from public, anon, authenticated;
 
--- The customer-facing submit wrapper delegates order validation, pricing,
--- stock checks and idempotency to the existing canonical RPC.
-create or replace function public.submit_customer_order_tracked(
+-- Private implementation: SECURITY DEFINER is isolated in the non-exposed schema.
+create or replace function private.submit_customer_order_tracked_impl(
   p_customer text,
   p_items jsonb,
   p_table_label text,
@@ -73,8 +76,7 @@ begin
 end;
 $function$;
 
--- Club orders use the same secure order path and preserve existing loyalty linking.
-create or replace function public.club_submit_order_tracked(
+create or replace function private.club_submit_order_tracked_impl(
   p_customer text,
   p_items jsonb,
   p_table_label text,
@@ -91,7 +93,7 @@ declare
   v_result jsonb;
   v_settings jsonb;
 begin
-  v_result := public.submit_customer_order_tracked(
+  v_result := private.submit_customer_order_tracked_impl(
     p_customer,
     p_items,
     p_table_label,
@@ -119,9 +121,7 @@ begin
 end;
 $function$;
 
--- Opaque-token lookup. This function intentionally returns no customer name,
--- phone number, table label, notes, total, line items or payment data.
-create or replace function public.track_customer_order(
+create or replace function private.track_customer_order_impl(
   p_order_id uuid,
   p_tracking_token text
 )
@@ -155,6 +155,64 @@ begin
 
   return v_result;
 end;
+$function$;
+
+-- Internal implementations are not in PostgREST's exposed public schema.
+grant usage on schema private to anon, authenticated;
+revoke all on function private.submit_customer_order_tracked_impl(text, jsonb, text, text, text, uuid) from public;
+revoke all on function private.club_submit_order_tracked_impl(text, jsonb, text, text, text, uuid) from public;
+revoke all on function private.track_customer_order_impl(uuid, text) from public;
+grant execute on function private.submit_customer_order_tracked_impl(text, jsonb, text, text, text, uuid) to anon, authenticated;
+grant execute on function private.club_submit_order_tracked_impl(text, jsonb, text, text, text, uuid) to anon, authenticated;
+grant execute on function private.track_customer_order_impl(uuid, text) to anon, authenticated;
+
+-- Public API wrappers are SECURITY INVOKER and contain no privileged logic.
+create or replace function public.submit_customer_order_tracked(
+  p_customer text,
+  p_items jsonb,
+  p_table_label text,
+  p_customer_phone text,
+  p_notes text,
+  p_idempotency_key uuid
+)
+returns jsonb
+language sql
+security invoker
+set search_path = pg_catalog, public
+as $function$
+  select private.submit_customer_order_tracked_impl(
+    p_customer, p_items, p_table_label, p_customer_phone, p_notes, p_idempotency_key
+  );
+$function$;
+
+create or replace function public.club_submit_order_tracked(
+  p_customer text,
+  p_items jsonb,
+  p_table_label text,
+  p_customer_phone text,
+  p_notes text,
+  p_idempotency_key uuid
+)
+returns jsonb
+language sql
+security invoker
+set search_path = pg_catalog, public
+as $function$
+  select private.club_submit_order_tracked_impl(
+    p_customer, p_items, p_table_label, p_customer_phone, p_notes, p_idempotency_key
+  );
+$function$;
+
+create or replace function public.track_customer_order(
+  p_order_id uuid,
+  p_tracking_token text
+)
+returns jsonb
+language sql
+security invoker
+set search_path = pg_catalog, public
+as $function$
+  select private.track_customer_order_impl(p_order_id, p_tracking_token);
 $function$;
 
 revoke all on function public.submit_customer_order_tracked(text, jsonb, text, text, text, uuid) from public, anon, authenticated;
