@@ -25,8 +25,10 @@ export function useClub() {
   const [message, setMessage] = useState('');
   const [loaded, setLoaded] = useState(false);
   const [connectionError, setConnectionError] = useState(false);
+  const [recoveryMode, setRecoveryMode] = useState(false);
   const request = useRef(0);
   const identity = useRef('');
+
   const refresh = useCallback(async () => {
     if (!supabaseConfigured) { setLoaded(true); return; }
     const current = ++request.current;
@@ -41,6 +43,7 @@ export function useClub() {
       if (current === request.current) setLoaded(true);
     }
   }, []);
+
   useEffect(() => {
     if (!supabaseConfigured) { void refresh(); return; }
     let live = true;
@@ -55,23 +58,39 @@ export function useClub() {
       setEmailVerified(Boolean(next && verified));
     };
     void supabase.auth.getSession().then(({ data }) => {
-      if (live) { updateIdentity(data.session?.user.email || '', Boolean(data.session?.user.email_confirmed_at)); void refresh(); }
-    });
-    const { data: sub } = supabase.auth.onAuthStateChange((_event, session) => {
       if (live) {
-        updateIdentity(session?.user.email || '', Boolean(session?.user.email_confirmed_at));
-        window.setTimeout(() => { if (live) void refresh(); }, 0);
+        updateIdentity(data.session?.user.email || '', Boolean(data.session?.user.email_confirmed_at));
+        void refresh();
       }
     });
-    const timer = window.setInterval(() => { if (document.visibilityState === 'visible') void refresh(); }, 60000);
+    const { data: sub } = supabase.auth.onAuthStateChange((event, session) => {
+      if (!live) return;
+      if (event === 'PASSWORD_RECOVERY') setRecoveryMode(true);
+      if (event === 'SIGNED_OUT') setRecoveryMode(false);
+      updateIdentity(session?.user.email || '', Boolean(session?.user.email_confirmed_at));
+      window.setTimeout(() => { if (live) void refresh(); }, 0);
+    });
+    const timer = window.setInterval(() => {
+      if (document.visibilityState === 'visible') void refresh();
+    }, 60000);
     return () => { live = false; sub.subscription.unsubscribe(); window.clearInterval(timer); };
   }, [refresh]);
+
   async function run(action: () => Promise<void>) {
-    setBusy(true); setMessage('');
-    try { await action(); await refresh(); return true; }
-    catch (e) { setMessage(e instanceof Error ? e.message : 'Club request could not be completed.'); return false; }
-    finally { setBusy(false); }
+    setBusy(true);
+    setMessage('');
+    try {
+      await action();
+      await refresh();
+      return true;
+    } catch (e) {
+      setMessage(e instanceof Error ? e.message : 'Club request could not be completed.');
+      return false;
+    } finally {
+      setBusy(false);
+    }
   }
+
   const rpc = async (name: string, args: Record<string, unknown>) => {
     const { error } = await supabase.rpc(name, args);
     if (error) throw new Error(error.message);
@@ -83,21 +102,63 @@ export function useClub() {
       return !error;
     } catch { return false; }
   }, []);
+
   return {
-    email, emailVerified, dashboard, busy, message, loaded, refresh, connectionError, recordViews,
-    isMember: Boolean(dashboard?.settings.enabled && dashboard.member && email),
-    sendCode: (address: string) => run(async () => {
-      const { error } = await supabase.auth.signInWithOtp({ email: address.trim(), options: { shouldCreateUser: true } });
+    email, emailVerified, dashboard, busy, message, loaded, refresh, connectionError, recoveryMode, recordViews,
+    isMember: Boolean(dashboard?.settings.enabled && dashboard.member && email && emailVerified),
+
+    signUp: (address: string, password: string) => run(async () => {
+      const { data, error } = await supabase.auth.signUp({
+        email: address.trim().toLowerCase(),
+        password,
+        options: { emailRedirectTo: window.location.origin }
+      });
       if (error) throw new Error(error.message);
-      setMessage('code_sent');
+      if (data.session?.user.email_confirmed_at) {
+        setMessage('account_created');
+      } else {
+        setMessage('confirmation_sent');
+      }
     }),
-    verifyCode: (address: string, token: string) => run(async () => {
-      const { data, error } = await supabase.auth.verifyOtp({ email: address.trim(), token: token.trim(), type: 'email' });
+
+    signIn: (address: string, password: string) => run(async () => {
+      const { data, error } = await supabase.auth.signInWithPassword({
+        email: address.trim().toLowerCase(),
+        password
+      });
       if (error) throw new Error(error.message);
-      if (!data.user?.email_confirmed_at) throw new Error('Email verification was not confirmed. Please request a new code.');
-      setEmail(data.user.email || address.trim());
-      setEmailVerified(true);
+      if (!data.user?.email_confirmed_at) {
+        await supabase.auth.signOut();
+        throw new Error('Please confirm your email address before signing in.');
+      }
+      setMessage('signed_in');
     }),
+
+    resetPassword: (address: string) => run(async () => {
+      const { error } = await supabase.auth.resetPasswordForEmail(address.trim().toLowerCase(), {
+        redirectTo: window.location.origin
+      });
+      if (error) throw new Error(error.message);
+      setMessage('reset_sent');
+    }),
+
+    resendConfirmation: (address: string) => run(async () => {
+      const { error } = await supabase.auth.resend({
+        type: 'signup',
+        email: address.trim().toLowerCase(),
+        options: { emailRedirectTo: window.location.origin }
+      });
+      if (error) throw new Error(error.message);
+      setMessage('confirmation_sent');
+    }),
+
+    updatePassword: (password: string) => run(async () => {
+      const { error } = await supabase.auth.updateUser({ password });
+      if (error) throw new Error(error.message);
+      setRecoveryMode(false);
+      setMessage('password_updated');
+    }),
+
     join: (name: string, birthday: string, promotions: boolean) => run(() =>
       rpc('club_join', { p_name: name, p_birthday: birthday || null, p_promotions: promotions })),
     preferences: (name: string, birthday: string, promotions: boolean) => run(() =>
