@@ -16,6 +16,7 @@ const copy = {
     signinHint: 'ادخل لحسابك الموجود في SCOOD Club.', newPasswordTitle: 'اختار كلمة سر جديدة',
     newPasswordHint: 'بدّل كلمة السر متاع حسابك الحالي.', savePassword: 'احفظ كلمة السر',
     passwordTooShort: 'كلمة السر لازمها 8 حروف على الأقل.', passwordMismatch: 'كلمتا السر موش كيف كيف.',
+    resendConfirmation: 'عاود ابعث رابط التأكيد', resetPassword: 'بدّل كلمة السر',
     name: 'اسمك الكامل', birthday: 'تاريخ الميلاد (اختياري)', promo: 'نحب نوصلني عروض SCOOD',
     verified: 'الإيميل متأكد', accountTitle: 'اعمل حسابك في SCOOD Club', accountHint: 'الانضمام مجاني. اعمل حساب بالإيميل وكلمة السر وبعد أكّد الإيميل.',
     codeHint: 'بعثنالك رمز من 6 أرقام. تفقد صندوق الوارد والرسائل غير المرغوب فيها.', changeEmail: 'بدّل الإيميل',
@@ -34,6 +35,7 @@ const copy = {
     needAccount: 'Nouveau sur SCOOD Club ? Créer un compte', signinHint: 'Connectez-vous à votre compte SCOOD Club.',
     newPasswordTitle: 'Choisir un nouveau mot de passe', newPasswordHint: 'Définissez un nouveau mot de passe pour votre compte existant.',
     savePassword: 'Enregistrer le mot de passe', passwordTooShort: 'Utilisez au moins 8 caractères.', passwordMismatch: 'Les mots de passe ne correspondent pas.',
+    resendConfirmation: 'Renvoyer le lien de confirmation', resetPassword: 'Réinitialiser le mot de passe',
     name: 'Nom complet', birthday: 'Date de naissance (facultatif)', promo: 'Recevoir les offres SCOOD',
     verified: 'E-mail vérifié', accountTitle: 'Créer votre compte SCOOD Club', accountHint: 'Adhésion gratuite. Créez votre compte avec votre e-mail et un mot de passe, puis confirmez votre e-mail.',
     codeHint: 'Nous avons envoyé un code à 6 chiffres. Vérifiez aussi vos courriers indésirables.', changeEmail: 'Changer d’e-mail',
@@ -53,6 +55,7 @@ const copy = {
     needAccount: 'New to SCOOD Club? Create an account', signinHint: 'Sign in to your existing SCOOD Club account.',
     newPasswordTitle: 'Choose a new password', newPasswordHint: 'Set a new password for your existing account.',
     savePassword: 'Save new password', passwordTooShort: 'Use at least 8 characters.', passwordMismatch: 'The passwords do not match.',
+    resendConfirmation: 'Resend confirmation email', resetPassword: 'Reset password',
     name: 'Full name', birthday: 'Birthday (optional)', promo: 'Receive SCOOD offers',
     verified: 'Email verified', accountTitle: 'Create your SCOOD Club account', accountHint: 'Free membership. Create your account with your email and password, then confirm your email.',
     codeHint: 'We sent a 6-digit code. Check your inbox and spam folder.', changeEmail: 'Change email',
@@ -162,7 +165,7 @@ export function ClubPanel({ club, language }: {
           <span>{next.points-balance} {t.next}</span></>}</>}
     </div>
     {!club.loaded ? <p role="status">Loading…</p> : !d?.settings.enabled ? <p>{t.unavailable}</p> :
-      (!club.email || !club.emailVerified) ? (
+      (club.recoveryMode || !club.email || !club.emailVerified) ? (
         club.recoveryMode ? <form className="club-form club-auth-form" onSubmit={e=>{e.preventDefault();setAuthError('');if(password.length<8){setAuthError(t.passwordTooShort);return;}if(password!==confirmPassword){setAuthError(t.passwordMismatch);return;}void club.updatePassword(password).then(ok=>{if(ok){setPassword('');setConfirmPassword('');setAuthMode('signin');}});}}>
           <div className="club-auth-heading"><span className="club-auth-step">01</span><div><h3>{t.newPasswordTitle}</h3><p>{t.newPasswordHint}</p></div></div>
           <label>{t.password}<input type="password" autoComplete="new-password" minLength={8} required value={password} onChange={e=>setPassword(e.target.value)}/></label>
@@ -178,6 +181,7 @@ export function ClubPanel({ club, language }: {
           {authError && <p className="club-auth-hint" role="alert">{authError}</p>}
           <button className="sc-cta" disabled={club.busy}>{club.busy?'…':authMode==='signup'?t.createAccount:authMode==='signin'?t.signin:t.sendReset}</button>
           {authMode==='signin' && <button className="club-text-button" type="button" onClick={()=>{setAuthError('');setPassword('');setAuthMode('reset');}}>{t.forgotPassword}</button>}
+          {authMode==='signup' && <button className="club-text-button" type="button" disabled={club.busy || !authEmail} onClick={()=>void club.resendConfirmation(authEmail)}>{t.resendConfirmation}</button>
           {authMode==='reset' && <button className="club-text-button" type="button" onClick={()=>{setAuthError('');setAuthMode('signin');}}>{t.backToSignIn}</button>}
           {authMode!=='reset' && <button className="club-text-button" type="button" onClick={()=>{setAuthError('');setPassword('');setConfirmPassword('');setAuthMode(authMode==='signup'?'signin':'signup');}}>{authMode==='signup'?t.haveAccount:t.needAccount}</button>}
         </form>
@@ -215,6 +219,6 @@ export function ClubPanel({ club, language }: {
         <details><summary>{t.ledger}</summary>{d.ledger?.length ? d.ledger.map((l,i)=><p key={i}>{l.points>0?'+':''}{l.points} · {l.reason}</p>) : <p>{t.empty}</p>}</details>
       </>}
     {club.message && <p role="status">{notices[language][club.message] || club.message}</p>}
-    {club.email && <button type="button" onClick={()=>void club.signOut()} disabled={club.busy}>{t.out}</button>}
+    {club.email && <div className="club-account-actions"><button type="button" onClick={()=>void club.resetPassword(club.email)} disabled={club.busy}>{t.resetPassword}</button><button type="button" onClick={()=>void club.signOut()} disabled={club.busy}>{t.out}</button></div>}
   </section>;
 }
