@@ -1,5 +1,11 @@
 export const ORDER_STAGES = ['New', 'Accepted', 'Preparing', 'Ready', 'Completed'] as const;
-export type TrackedOrder = { id: string; number: number; status: string; createdAt: number };
+export type TrackedOrder = {
+  id: string;
+  number: number;
+  status: string;
+  createdAt: number;
+  trackingToken: string;
+};
 export const TRACKING_STORAGE = 'scood_customer_tracking_v1';
 
 export function stageIndex(status: string) {
@@ -13,7 +19,8 @@ export function readTrackedOrders(): TrackedOrder[] {
     const value: unknown = JSON.parse(localStorage.getItem(TRACKING_STORAGE) || '[]');
     if (!Array.isArray(value)) return [];
     return value.filter((o): o is TrackedOrder => o && typeof o.id === 'string' &&
-      typeof o.number === 'number' && typeof o.status === 'string' && typeof o.createdAt === 'number').slice(0, 5);
+      typeof o.number === 'number' && typeof o.status === 'string' && typeof o.createdAt === 'number' &&
+      typeof o.trackingToken === 'string' && /^[a-f0-9]{64}$/.test(o.trackingToken)).slice(0, 5);
   } catch { return []; }
 }
 export function saveTrackedOrders(orders: TrackedOrder[]) {
