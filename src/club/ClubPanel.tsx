@@ -178,7 +178,7 @@ export function ClubPanel({ club, language }: {
           {authError && <p className="club-auth-hint" role="alert">{authError}</p>}
           <button className="sc-cta" disabled={club.busy}>{club.busy?'…':authMode==='signup'?t.createAccount:authMode==='signin'?t.signin:t.sendReset}</button>
           {authMode==='signin' && <button className="club-text-button" type="button" onClick={()=>{setAuthError('');setPassword('');setAuthMode('reset');}}>{t.forgotPassword}</button>}
-          {authMode==='signup' && <button className="club-text-button" type="button" disabled={club.busy || !authEmail} onClick={()=>void club.resendConfirmation(authEmail)}>{t.resendConfirmation}</button>
+          {authMode==='signup' && <button className="club-text-button" type="button" disabled={club.busy || !authEmail} onClick={()=>void club.resendConfirmation(authEmail)}>{t.resendConfirmation}</button>}
           {authMode==='reset' && <button className="club-text-button" type="button" onClick={()=>{setAuthError('');setAuthMode('signin');}}>{t.backToSignIn}</button>}
           {authMode!=='reset' && <button className="club-text-button" type="button" onClick={()=>{setAuthError('');setPassword('');setConfirmPassword('');setAuthMode(authMode==='signup'?'signin':'signup');}}>{authMode==='signup'?t.haveAccount:t.needAccount}</button>}
         </form>
