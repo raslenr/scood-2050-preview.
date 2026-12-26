@@ -19,3 +19,11 @@ Do not share the password in chat or commit it to the project.
 STAFF:
 Create each staff user in Supabase Auth, then add that user's UUID to public.manager_profiles with is_active=true and an allowed role.
 The current database role constraint supports 'manager' and 'admin'. 'crew' is NOT enabled by this patch.
+
+EMAIL DELIVERY:
+- Supabase's built-in email sender is rate-limited and is not suitable for repeated production signup, confirmation or password-reset traffic.
+- Configure a verified custom SMTP provider in Supabase Dashboard > Authentication > SMTP Settings.
+- Verify the sender domain and its SPF/DKIM records with the email provider before testing.
+- Keep SMTP credentials only in Supabase's protected SMTP configuration. Never put them in VITE_* variables, frontend source, GitHub, or chat.
+- Add the exact local development origin and deployed application origin to Authentication > URL Configuration > Redirect URLs. Do not use a wildcard redirect.
+- After SMTP is configured, wait for the provider's verification and Supabase rate-limit window before sending a single confirmation test.
