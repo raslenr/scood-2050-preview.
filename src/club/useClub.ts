@@ -84,7 +84,13 @@ export function useClub() {
       await refresh();
       return true;
     } catch (e) {
-      setMessage(e instanceof Error ? e.message : 'Club request could not be completed.');
+      const raw = e instanceof Error ? e.message : 'Club request could not be completed.';
+      const friendly = /over_email_send_rate_limit|email rate limit exceeded|429/i.test(raw)
+        ? 'Email sending is temporarily rate-limited by Supabase. Please wait before trying again. Reliable delivery requires a configured SMTP provider.'
+        : /invalid login credentials/i.test(raw)
+          ? 'The email or password is incorrect. Check your details, or use password reset if you already have an account.'
+          : raw;
+      setMessage(friendly);
       return false;
     } finally {
       setBusy(false);
