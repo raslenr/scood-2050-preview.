@@ -1,0 +1,80 @@
+.sc-stage .sc-breakfast {
+  box-sizing: border-box; width: calc(100% - 24px); max-width: 760px;
+  margin: 14px auto 24px; padding: clamp(16px, 3vw, 26px);
+  background: #fff3e3; border: 1px solid #e6c9a1; border-radius: 24px;
+  color: #21392a; font-family: Manrope, Cairo, sans-serif;
+}
+.sc-breakfast button, .sc-breakfast-dialog button { font: inherit; cursor: pointer; }
+.sc-breakfast__intro { display: flex; align-items: center; gap: 13px; }
+.sc-breakfast__emblem, .sc-breakfast__tier-icon {
+  display: grid; place-items: center; width: 46px; height: 46px; border-radius: 16px;
+  background: #244632; color: #ffe2a5; flex: none;
+}
+.sc-breakfast__eyebrow { font-size: 10px; letter-spacing: .13em; color: #906024; font-weight: 800; }
+.sc-breakfast h2, .sc-breakfast-dialog h2 { font-size: clamp(22px, 4vw, 30px); margin: 2px 0; line-height: 1.25; }
+.sc-breakfast p, .sc-breakfast-dialog p { margin: 0; }
+.sc-breakfast__intro p, .sc-breakfast__hint { color: #6b5840; font-size: 13px; }
+.sc-breakfast__base { display: flex; align-items: center; gap: 9px; margin: 16px 0; padding: 12px; background: #f3e2ca; border-radius: 15px; font-size: 13px; }
+.sc-breakfast__formula-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+.sc-breakfast__formula {
+  display: flex; flex-direction: column; align-items: center; gap: 5px; padding: 14px 6px;
+  border: 1px solid #dfc6a5; border-radius: 18px; background: #fff9ef; color: #21392a;
+  transition: transform .18s ease, border-color .18s ease, box-shadow .18s ease;
+}
+.sc-breakfast__formula:active, .sc-breakfast-dialog button:active { transform: scale(.97); }
+.sc-breakfast__art { display: grid; place-items: center; width: 54px; height: 54px; border-radius: 50%; background: #f3e2ca; font-size: 28px; }
+.sc-breakfast__formula small, .sc-breakfast__tier-list small { color: #725d41; font-size: 12px; }
+.sc-breakfast__formula-action { display: inline-flex; align-items: center; gap: 4px; margin-top: 5px; color: #8b5715; font-size: 12px; font-weight: 800; }
+.sc-breakfast__success { display: flex; align-items: center; gap: 6px; margin-top: 12px !important; color: #244632; font-size: 13px; }
+.sc-breakfast-dialog {
+  box-sizing: border-box; position: fixed; inset: 0; margin: auto; padding: 0;
+  width: min(580px, calc(100% - 24px)); max-width: none; max-height: min(86dvh, 760px);
+  color: #21392a; background: #fff3e3; border: 1px solid #dfc6a5; border-radius: 24px;
+  box-shadow: 0 20px 70px #25190d45; overflow: hidden; font-family: Manrope, Cairo, sans-serif;
+}
+.sc-breakfast-dialog::backdrop { background: #17231880; }
+.sc-breakfast-dialog__inner { display: flex; flex-direction: column; max-height: min(86dvh, 760px); }
+.sc-breakfast-dialog__header, .sc-breakfast-dialog__footer { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 16px 20px; }
+.sc-breakfast-dialog__header { padding-bottom: 10px; }
+.sc-breakfast__round { display: grid; place-items: center; width: 42px; height: 42px; border-radius: 50%; border: 1px solid #dfc6a5; color: inherit; background: #f3e2ca; flex: none; }
+.sc-breakfast__steps { display: flex; gap: 5px; margin: 0 20px; }
+.sc-breakfast__steps span { height: 4px; flex: 1; border-radius: 8px; background: #e5d2b6; }
+.sc-breakfast__steps span[data-current=true], .sc-breakfast__steps span[data-done=true] { background: #a77a32; }
+.sc-breakfast-dialog__body { padding: 16px 20px; overflow-y: auto; overscroll-behavior: contain; min-height: 0; }
+.sc-breakfast__tier-list, .sc-breakfast__review-list { display: grid; gap: 10px; }
+.sc-breakfast__tier-list button, .sc-breakfast__review-list > div {
+  display: flex; align-items: center; gap: 12px; border: 1px solid #dfc6a5;
+  background: #fff9ef; border-radius: 16px; padding: 12px; color: inherit;
+}
+.sc-breakfast__tier-list button > span:nth-child(2) { display: grid; gap: 3px; text-align: start; flex: 1; }
+.sc-breakfast__progress { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 13px; }
+.sc-breakfast__progress span { color: #725d41; }
+.sc-breakfast__bar { margin-top: 9px; height: 5px; overflow: hidden; border-radius: 10px; background: #e7d3b7; }
+.sc-breakfast__bar span { display: block; height: 100%; background: #b38132; transition: width .25s ease; border-radius: inherit; }
+.sc-breakfast__slots { display: flex; flex-wrap: wrap; gap: 6px; margin: 12px 0; }
+.sc-breakfast__slots span { display: grid; place-items: center; width: 35px; height: 35px; border-radius: 12px; border: 1px dashed #bba37f; color: #8a704a; }
+.sc-breakfast__slots span[data-filled=true] { background: #e9d1a6; border-style: solid; font-size: 19px; }
+.sc-breakfast__group h3 { font-size: 15px; margin: 16px 0 8px; color: #74501d; }
+.sc-breakfast__options { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.sc-breakfast__option { border: 1px solid #dfc6a5; background: #fff9ef; border-radius: 15px; overflow: hidden; display: flex; flex-direction: column; }
+.sc-breakfast__option[data-selected=true] { border-color: #a77d35; background: #f3dfb9; }
+.sc-breakfast__option-main { display: flex; align-items: center; gap: 8px; text-align: start; padding: 10px; border: 0; background: transparent; color: inherit; flex: 1; }
+.sc-breakfast__food-art { font-size: 25px; flex: none; }
+.sc-breakfast__step { display: flex; align-items: center; justify-content: flex-end; gap: 8px; padding: 0 8px 8px; }
+.sc-breakfast__step button { display: grid; place-items: center; width: 36px; height: 36px; border: 1px solid #cfb68c; border-radius: 11px; background: #f5e4cb; color: #244632; }
+.sc-breakfast-dialog button:disabled { opacity: .45; cursor: not-allowed; }
+.sc-breakfast-dialog__footer { border-top: 1px solid #dfc6a5; padding-bottom: max(14px, env(safe-area-inset-bottom)); }
+.sc-breakfast__back { display: flex; align-items: center; gap: 5px; background: transparent; color: inherit; border: 0; min-height: 44px; }
+.sc-breakfast__submit { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 46px; border: 1px solid #c79240; border-radius: 15px; background: #e6ad4e; color: #25321d; padding: 10px 13px; font-weight: 800 !important; }
+.sc-breakfast__review-list > div { justify-content: space-between; }
+.sc-breakfast__review-list strong { flex: 1; }
+.sc-breakfast__pending { margin-top: 14px !important; padding: 10px 12px; border-radius: 12px; background: #f5e4cb; color: #704b1d; font-size: 12px; }
+@media (max-width: 540px) {
+  .sc-breakfast__formula-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .sc-breakfast-dialog { inset: auto 0 0; margin: 0 auto; width: 100%; border-radius: 24px 24px 0 0; max-height: 90dvh; }
+  .sc-breakfast-dialog__inner { max-height: 90dvh; }
+  .sc-breakfast-dialog__header, .sc-breakfast-dialog__body, .sc-breakfast-dialog__footer { padding-left: 14px; padding-right: 14px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sc-breakfast *, .sc-breakfast-dialog * { transition: none !important; animation: none !important; }
+}

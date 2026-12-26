@@ -1,0 +1,21 @@
+SCOOD EMAIL + PASSWORD AUTHENTICATION
+
+The admin login now uses Supabase Auth email/password (signInWithPassword).
+It no longer sends email OTPs or magic links.
+
+SECURITY:
+- Do NOT put an admin password in .env.local or any VITE_* variable.
+- VITE_* values are shipped to every browser visitor.
+- Keep only the Supabase project URL and public anon/publishable key in .env.local.
+- Passwords are stored and verified by Supabase Auth, not by the website source.
+- Admin/manager access still requires an active row in public.manager_profiles for the signed-in auth user.
+- No public staff registration was added.
+
+OWNER:
+Use the existing Supabase Auth user and the password set for that user.
+If no password has been set, set/reset it securely in Supabase Dashboard > Authentication > Users.
+Do not share the password in chat or commit it to the project.
+
+STAFF:
+Create each staff user in Supabase Auth, then add that user's UUID to public.manager_profiles with is_active=true and an allowed role.
+The current database role constraint supports 'manager' and 'admin'. 'crew' is NOT enabled by this patch.

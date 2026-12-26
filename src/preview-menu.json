@@ -1,0 +1,506 @@
+[
+  {
+    "id": 52,
+    "name": "Nutella (Crêpe / Gaufre / Pancake)",
+    "ar": "نوتيلا (كريب / وافل / بانكيك)",
+    "price": "9.500",
+    "category": "Sweet",
+    "img": "photo-1562376552-0d160a2f238d"
+  },
+  {
+    "id": 53,
+    "name": "Oréo (Crêpe / Gaufre / Pancake)",
+    "ar": "أوريو (كريب / وافل / بانكيك)",
+    "price": "10.000",
+    "category": "Sweet",
+    "img": "photo-1519676867240-f03562e64548"
+  },
+  {
+    "id": 54,
+    "name": "Spéculoos (Crêpe / Gaufre / Pancake)",
+    "ar": "سبكولوس (كريب / وافل / بانكيك)",
+    "price": "10.000",
+    "category": "Sweet",
+    "img": "photo-1519676867240-f03562e64548"
+  },
+  {
+    "id": 55,
+    "name": "Pistache (Crêpe / Gaufre / Pancake)",
+    "ar": "فستق (كريب / وافل / بانكيك)",
+    "price": "10.000",
+    "category": "Sweet",
+    "img": "photo-1519676867240-f03562e64548"
+  },
+  {
+    "id": 56,
+    "name": "Nutella fruits secs (Crêpe / Gaufre / Pancake)",
+    "ar": "نوتيلا وفواكه جافة",
+    "price": "13.000",
+    "category": "Sweet",
+    "img": "photo-1519676867240-f03562e64548"
+  },
+  {
+    "id": 57,
+    "name": "Nutella Spéculoos (Crêpe / Gaufre / Pancake)",
+    "ar": "نوتيلا وسبكولوس",
+    "price": "13.000",
+    "category": "Sweet",
+    "img": "photo-1519676867240-f03562e64548"
+  },
+  {
+    "id": 58,
+    "name": "Nutella Pistache (Crêpe / Gaufre / Pancake)",
+    "ar": "نوتيلا وفستق",
+    "price": "13.000",
+    "category": "Sweet",
+    "img": "photo-1519676867240-f03562e64548"
+  },
+  {
+    "id": 60,
+    "name": "Crêpe Thon fromage",
+    "ar": "كريب تن وجبن",
+    "price": "9.500",
+    "category": "Savory",
+    "img": "photo-1565299624946-b28f40a0ae38"
+  },
+  {
+    "id": 61,
+    "name": "Crêpe Jambon fumé fromage",
+    "ar": "كريب جامبون مدخن وجبن",
+    "price": "9.500",
+    "category": "Savory",
+    "img": "photo-1565299624946-b28f40a0ae38"
+  },
+  {
+    "id": 62,
+    "name": "Crêpe Arabica (thon, œuf et hrous)",
+    "ar": "كريب أرابيكا (تن وبيض وهروس)",
+    "price": "10.500",
+    "category": "Savory",
+    "img": "photo-1565299624946-b28f40a0ae38"
+  },
+  {
+    "id": 63,
+    "name": "Omelette Thon fromage",
+    "ar": "أوملات تن وجبن",
+    "price": "10.500",
+    "category": "Savory",
+    "img": "photo-1525351484163-7529414344d8"
+  },
+  {
+    "id": 64,
+    "name": "Omelette Jambon fumé fromage",
+    "ar": "أوملات جامبون مدخن وجبن",
+    "price": "10.500",
+    "category": "Savory",
+    "img": "photo-1525351484163-7529414344d8"
+  },
+  {
+    "id": 65,
+    "name": "Omelette Poulet champignon",
+    "ar": "أوملات دجاج وفطر",
+    "price": "13.000",
+    "category": "Savory",
+    "img": "photo-1525351484163-7529414344d8"
+  },
+  {
+    "id": 73,
+    "name": "Grec",
+    "ar": "يوناني",
+    "price": "14.500",
+    "category": "French toast sucré",
+    "img": ""
+  },
+  {
+    "id": 74,
+    "name": "Ecuador",
+    "ar": "إكوادور",
+    "price": "14.500",
+    "category": "French toast sucré",
+    "img": ""
+  },
+  {
+    "id": 75,
+    "name": "Italien",
+    "ar": "إيطالي",
+    "price": "14.500",
+    "category": "French toast sucré",
+    "img": ""
+  },
+  {
+    "id": 76,
+    "name": "Tunisien",
+    "ar": "تونسي",
+    "price": "15.500",
+    "category": "French toast salé",
+    "img": ""
+  },
+  {
+    "id": 77,
+    "name": "Turquie",
+    "ar": "تركيا",
+    "price": "15.500",
+    "category": "French toast salé",
+    "img": ""
+  },
+  {
+    "id": 78,
+    "name": "Zebra coffee",
+    "ar": "زيبرا كوفي",
+    "price": "9.500",
+    "category": "Spécialité",
+    "img": ""
+  },
+  {
+    "id": 79,
+    "name": "Healthy mojito",
+    "ar": "هيلثي موهيتو",
+    "price": "9.500",
+    "category": "Spécialité",
+    "img": ""
+  },
+  {
+    "id": 80,
+    "name": "Velvet coffee",
+    "ar": "ڤيلڤت كوفي",
+    "price": "9.500",
+    "category": "Spécialité",
+    "img": ""
+  },
+  {
+    "id": 81,
+    "name": "Granola bowl",
+    "ar": "ڨرانيولا بول",
+    "price": "16.500",
+    "category": "Spécialité",
+    "img": ""
+  },
+  {
+    "id": 1,
+    "name": "Express",
+    "ar": "إكسبراس",
+    "price": "2.500",
+    "category": "Coffee",
+    "img": "/assets/scood/p-espresso.jpg"
+  },
+  {
+    "id": 3,
+    "name": "Cappuccino",
+    "ar": "كابوتشينو",
+    "price": "2.700",
+    "category": "Coffee",
+    "img": "/assets/scood/p-cappuccino.jpg"
+  },
+  {
+    "id": 15,
+    "name": "American",
+    "ar": "أمريكان",
+    "price": "2.700",
+    "category": "Coffee",
+    "img": "photo-1495474472287-4d71bcdd2085"
+  },
+  {
+    "id": 2,
+    "name": "Direct",
+    "ar": "ديريكت",
+    "price": "3.000",
+    "category": "Coffee",
+    "img": "photo-1509042239860-f550ce710b93"
+  },
+  {
+    "id": 16,
+    "name": "Eau 0,5 L",
+    "ar": "ماء 0.5 لتر",
+    "price": "1.500",
+    "category": "Drinks",
+    "img": "photo-1564419320461-6870880221ad"
+  },
+  {
+    "id": 17,
+    "name": "Eau 1 L",
+    "ar": "ماء 1 لتر",
+    "price": "2.500",
+    "category": "Drinks",
+    "img": "photo-1564419320461-6870880221ad"
+  },
+  {
+    "id": 18,
+    "name": "Soda",
+    "ar": "مشروب غازي",
+    "price": "3.500",
+    "category": "Drinks",
+    "img": "photo-1543255006-d6395b6f1171"
+  },
+  {
+    "id": 21,
+    "name": "Misto Caramel",
+    "ar": "ميستو كراميل",
+    "price": "6.500",
+    "category": "Misto",
+    "img": "photo-1570968915860-54d5c301fa9f"
+  },
+  {
+    "id": 22,
+    "name": "Misto Vanille",
+    "ar": "ميستو فانيليا",
+    "price": "6.500",
+    "category": "Misto",
+    "img": "photo-1570968915860-54d5c301fa9f"
+  },
+  {
+    "id": 23,
+    "name": "Misto Noisette",
+    "ar": "ميستو نوازيط",
+    "price": "6.500",
+    "category": "Misto",
+    "img": "photo-1570968915860-54d5c301fa9f"
+  },
+  {
+    "id": 24,
+    "name": "Misto Cookies",
+    "ar": "ميستو كوكيز",
+    "price": "6.500",
+    "category": "Misto",
+    "img": "photo-1570968915860-54d5c301fa9f"
+  },
+  {
+    "id": 25,
+    "name": "Misto Toffee Nut",
+    "ar": "ميستو توفي نات",
+    "price": "6.500",
+    "category": "Misto",
+    "img": "photo-1570968915860-54d5c301fa9f"
+  },
+  {
+    "id": 26,
+    "name": "Misto Oréo",
+    "ar": "ميستو أوريو",
+    "price": "7.500",
+    "category": "Misto",
+    "img": "photo-1570968915860-54d5c301fa9f"
+  },
+  {
+    "id": 27,
+    "name": "Misto Caramel beurre salé",
+    "ar": "ميستو كراميل مملح",
+    "price": "7.500",
+    "category": "Misto",
+    "img": "photo-1570968915860-54d5c301fa9f"
+  },
+  {
+    "id": 33,
+    "name": "Frappuccino Caramel",
+    "ar": "فرابتشينو كراميل",
+    "price": "8.500",
+    "category": "Frappuccino",
+    "img": "photo-1461023058943-07fcbe16d735"
+  },
+  {
+    "id": 34,
+    "name": "Frappuccino Vanille",
+    "ar": "فرابتشينو فانيليا",
+    "price": "8.500",
+    "category": "Frappuccino",
+    "img": "photo-1461023058943-07fcbe16d735"
+  },
+  {
+    "id": 35,
+    "name": "Frappuccino Noisette",
+    "ar": "فرابتشينو نوازيط",
+    "price": "8.500",
+    "category": "Frappuccino",
+    "img": "photo-1461023058943-07fcbe16d735"
+  },
+  {
+    "id": 36,
+    "name": "Frappuccino Cookies",
+    "ar": "فرابتشينو كوكيز",
+    "price": "8.500",
+    "category": "Frappuccino",
+    "img": "photo-1461023058943-07fcbe16d735"
+  },
+  {
+    "id": 37,
+    "name": "Frappuccino Toffee Nut",
+    "ar": "فرابتشينو توفي نات",
+    "price": "8.500",
+    "category": "Frappuccino",
+    "img": "photo-1461023058943-07fcbe16d735"
+  },
+  {
+    "id": 38,
+    "name": "Frappuccino Oréo",
+    "ar": "فرابتشينو أوريو",
+    "price": "9.500",
+    "category": "Frappuccino",
+    "img": "photo-1461023058943-07fcbe16d735"
+  },
+  {
+    "id": 39,
+    "name": "Frappuccino Caramel beurre salé",
+    "ar": "فرابتشينو كراميل مملح",
+    "price": "9.500",
+    "category": "Frappuccino",
+    "img": "photo-1461023058943-07fcbe16d735"
+  },
+  {
+    "id": 28,
+    "name": "Café glacé Caramel",
+    "ar": "قهوة مثلجة كراميل",
+    "price": "7.000",
+    "category": "Café glacé",
+    "img": "photo-1517701604599-bb29b565090c"
+  },
+  {
+    "id": 29,
+    "name": "Café glacé Vanille",
+    "ar": "قهوة مثلجة فانيليا",
+    "price": "7.000",
+    "category": "Café glacé",
+    "img": "photo-1517701604599-bb29b565090c"
+  },
+  {
+    "id": 30,
+    "name": "Café glacé Noisette",
+    "ar": "قهوة مثلجة نوازيط",
+    "price": "7.000",
+    "category": "Café glacé",
+    "img": "photo-1517701604599-bb29b565090c"
+  },
+  {
+    "id": 31,
+    "name": "Café glacé Cookies",
+    "ar": "قهوة مثلجة كوكيز",
+    "price": "7.000",
+    "category": "Café glacé",
+    "img": "photo-1517701604599-bb29b565090c"
+  },
+  {
+    "id": 32,
+    "name": "Café glacé Toffee Nut",
+    "ar": "قهوة مثلجة توفي نات",
+    "price": "7.000",
+    "category": "Café glacé",
+    "img": "photo-1517701604599-bb29b565090c"
+  },
+  {
+    "id": 40,
+    "name": "Dalgona Nutella",
+    "ar": "دالغونا نوتيلا",
+    "price": "9.500",
+    "category": "Dalgona",
+    "img": "photo-1517701604599-bb29b565090c"
+  },
+  {
+    "id": 41,
+    "name": "Dalgona Oréo",
+    "ar": "دالغونا أوريو",
+    "price": "9.500",
+    "category": "Dalgona",
+    "img": "photo-1517701604599-bb29b565090c"
+  },
+  {
+    "id": 42,
+    "name": "Dalgona Pistache",
+    "ar": "دالغونا فستق",
+    "price": "9.500",
+    "category": "Dalgona",
+    "img": "photo-1517701604599-bb29b565090c"
+  },
+  {
+    "id": 43,
+    "name": "Dalgona Caramel beurre salé",
+    "ar": "دالغونا كراميل مملح",
+    "price": "9.000",
+    "category": "Dalgona",
+    "img": "photo-1517701604599-bb29b565090c"
+  },
+  {
+    "id": 19,
+    "name": "Chocolat chaud — Classique",
+    "ar": "شوكولاتة سخونة كلاسيك",
+    "price": "6.000",
+    "category": "Hot drinks",
+    "img": "photo-1542990253-0b8be6a7c7b5"
+  },
+  {
+    "id": 20,
+    "name": "Chocolat chaud — Viennois",
+    "ar": "شوكولاتة سخونة فيينواز",
+    "price": "7.500",
+    "category": "Hot drinks",
+    "img": "photo-1542990253-0b8be6a7c7b5"
+  },
+  {
+    "id": 10,
+    "name": "Citronnade",
+    "ar": "ليموناضة",
+    "price": "5.000",
+    "category": "Juices",
+    "img": "/assets/scood/p-lemonade.jpg"
+  },
+  {
+    "id": 82,
+    "name": "Jus de fraise",
+    "ar": "عصير فراولة",
+    "price": "7.000",
+    "category": "Juices",
+    "img": ""
+  },
+  {
+    "id": 83,
+    "name": "Mango fresh",
+    "ar": "عصير مانڨو",
+    "price": "8.000",
+    "category": "Juices",
+    "img": ""
+  },
+  {
+    "id": 84,
+    "name": "Jus d’ananas",
+    "ar": "عصير أناناس",
+    "price": "8.000",
+    "category": "Juices",
+    "img": ""
+  },
+  {
+    "id": 47,
+    "name": "Jus d’orange",
+    "ar": "عصير قارص",
+    "price": "5.500",
+    "category": "Juices",
+    "img": "/assets/scood/p-orange-juice.jpg"
+  },
+  {
+    "id": 44,
+    "name": "Smoothie Fruits rouges",
+    "ar": "سموذي فواكه حمراء",
+    "price": "9.000",
+    "category": "Smoothies",
+    "img": "photo-1505252585461-04db1eb84625"
+  },
+  {
+    "id": 45,
+    "name": "Smoothie Pinacolada",
+    "ar": "سموذي بيناكولادا",
+    "price": "9.000",
+    "category": "Smoothies",
+    "img": "photo-1505252585461-04db1eb84625"
+  },
+  {
+    "id": 46,
+    "name": "Smoothie Épinard kiwi",
+    "ar": "سموذي سبناخ وكيوي",
+    "price": "9.000",
+    "category": "Smoothies",
+    "img": "photo-1505252585461-04db1eb84625"
+  },
+  {
+    "id": 13,
+    "name": "Croissant",
+    "ar": "كرواسون",
+    "price": "3.500",
+    "category": "Breakfast",
+    "img": "/assets/scood/p-croissant.jpg"
+  }
+]

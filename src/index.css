@@ -1,0 +1,14 @@
+﻿@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&family=Noto+Sans+Arabic:wght@400;500;600;700&display=swap');
+
+* { box-sizing: border-box; }
+body { margin: 0; min-width: 320px; background: #21130f; }
+button, input { font: inherit; }
+button { cursor: pointer; }
+
+/* SCOOD global canvas and safe-area polish */
+html{background:#f8f6ef;scroll-behavior:smooth;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{min-width:320px;min-height:100%;background:#f8f6ef;overscroll-behavior-y:none}
+#root{min-height:100svh}
+button,input,select{touch-action:manipulation}
+:focus-visible{outline:3px solid rgba(216,139,69,.72);outline-offset:3px}
+::selection{background:#dce8d9;color:#174d37}

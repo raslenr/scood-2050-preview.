@@ -1,0 +1,85 @@
+.sc-flow-particles {
+  transform: translateY(var(--sc-flow-shift, 0px));
+}
+
+.sc-flow-bean {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: sc-bean-drift 7.5s ease-in-out infinite;
+}
+
+.sc-flow-bean--1 {
+  animation-name: sc-bean-fall;
+  animation-duration: 8.5s;
+}
+
+.sc-flow-tumble {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: sc-tumble 4.8s cubic-bezier(.34, 0, .72, 1) infinite;
+}
+
+@keyframes sc-tumble {
+  0% { opacity: 0; transform: translate(-12px, -13px) rotate(-35deg) scale(.8); }
+  16% { opacity: 1; }
+  55% { opacity: 1; transform: translate(4px, 12px) rotate(90deg) scale(1); }
+  85%, 100% { opacity: 0; transform: translate(20px, 35px) rotate(185deg) scale(.7); }
+}
+
+.sc-flow-ribbon {
+  stroke-width: 1.8;
+  stroke-dasharray: 10 75;
+  animation: sc-ribbon-flow 3.6s linear infinite;
+}
+
+.sc-flow-ribbon--two { animation-delay: -1.8s; }
+
+@keyframes sc-ribbon-flow {
+  from { stroke-dashoffset: 85; opacity: .25; }
+  45% { opacity: .9; }
+  to { stroke-dashoffset: 0; opacity: .25; }
+}
+
+@keyframes sc-bean-drift {
+  0%, 100% { transform: translate(0, 0) rotate(-5deg); }
+  35% { transform: translate(4px, -9px) rotate(13deg); }
+  70% { transform: translate(-3px, -4px) rotate(-10deg); }
+}
+
+@keyframes sc-bean-fall {
+  0%, 100% { transform: translate(0, -5px) rotate(-12deg); }
+  45% { transform: translate(-5px, 9px) rotate(18deg); }
+  75% { transform: translate(2px, 2px) rotate(2deg); }
+}
+
+.sc-flow-drop {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: sc-drop-rise 3.8s ease-out infinite;
+}
+
+.sc-flow-drop--right { animation-name: sc-drop-spray; }
+
+@keyframes sc-drop-rise {
+  0% { opacity: 0; transform: translate(5px, 9px) scale(.65); }
+  18% { opacity: .95; }
+  65% { opacity: .8; transform: translate(-5px, -14px) scale(1); }
+  100% { opacity: 0; transform: translate(-9px, -19px) scale(.7); }
+}
+
+@keyframes sc-drop-spray {
+  0% { opacity: 0; transform: translate(-5px, 7px) scale(.65); }
+  22% { opacity: .9; }
+  70% { opacity: .7; transform: translate(7px, -9px) scale(1); }
+  100% { opacity: 0; transform: translate(11px, -6px) scale(.65); }
+}
+
+.sc-hero__flow[data-visible='false'] * {
+  animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sc-flow-particles { transform: none; }
+  .sc-flow-bean, .sc-flow-drop, .sc-flow-tumble, .sc-flow-ribbon { animation: none; }
+  .sc-flow-tumble, .sc-flow-ribbon { opacity: 0; }
+}

@@ -1,0 +1,22 @@
+.sc-tracking { color: #233c2a; padding: 18px; font-family: Manrope, Cairo, sans-serif; }
+.sc-tracking h2 { margin: 0 0 12px; font-size: 24px; }
+.sc-tracking__card { background: #fff3e3; border: 1px solid #e0c59e; border-radius: 20px; padding: 16px; margin-bottom: 12px; }
+.sc-tracking__head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+.sc-tracking__status { display: inline-flex; align-items: center; gap: 6px; font-size: 11px; color: #74501d; }
+.sc-tracking__status i { width: 9px; height: 9px; flex: none; border-radius: 50%; background: #ad803d; }
+.sc-tracking__status[data-live=true] { color: #28613b; }
+.sc-tracking__status[data-live=true] i { background: #369551; box-shadow: 0 0 0 3px #36955125; }
+.sc-tracking__steps { list-style: none; padding: 0; margin: 20px 0 12px; display: flex; }
+.sc-tracking__steps li { position: relative; flex: 1; min-width: 0; text-align: center; display: grid; justify-items: center; align-content: start; gap: 6px; }
+.sc-tracking__steps li:not(:last-child)::after { content: ''; position: absolute; top: 16px; inset-inline-start: calc(50% + 17px); width: calc(100% - 34px); height: 2px; background: #dfcfb5; }
+.sc-tracking__steps li[data-reached=true]::after { background: #87aa80; }
+.sc-tracking__steps li span { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; background: #e9dac2; color: #786247; }
+.sc-tracking__steps li[data-reached=true] span { background: #28583a; color: #fff6df; }
+.sc-tracking__steps li[aria-current=step] span { box-shadow: 0 0 0 4px #87aa8040; }
+.sc-tracking__steps small { font-size: 10px; overflow-wrap: anywhere; }
+.sc-tracking__card p { font-size: 14px; margin: 10px 0 0; }
+.sc-tracking-overlay { position: fixed; inset: 0; z-index: 10000; display: grid; place-items: center; padding: 14px; background: #19251988; }
+.sc-tracking-overlay__sheet { width: min(480px, 100%); max-height: 86dvh; overflow: auto; background: #fff3e3; border-radius: 24px; color: #233c2a; }
+.sc-tracking-overlay__close { display: block; margin: 0 18px 18px; border: 0; border-radius: 14px; padding: 12px 20px; background: #e8ae50; color: #233c2a; font: inherit; cursor: pointer; }
+.sc-tracking-dialog { width: min(480px, calc(100% - 24px)); max-height: 86dvh; padding: 0; border: 1px solid #e0c59e; border-radius: 24px; background: #fff3e3; color: #233c2a; }
+.sc-tracking-dialog::backdrop { background: #19251988; }

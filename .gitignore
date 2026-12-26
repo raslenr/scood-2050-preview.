@@ -1,0 +1,30 @@
+﻿# Environment secrets
+.env
+.env.*
+!.env.example
+
+# Dependencies and builds
+node_modules/
+dist/
+dist-ssr/
+demo-dist/
+
+# Logs and local files
+*.log
+*.local
+
+# Editor and operating system files
+.vscode/*
+!.vscode/extensions.json
+.idea/
+.DS_Store
+Thumbs.db
+
+# Local design backups and temporary staging
+design-backup-20261221-025956/
+sync-backup-20261221-030822/
+sync-backup-20261221-031229/
+mgx-staging/
+
+# Local AI agent skills — not part of the deployed app
+.worker-skills/
