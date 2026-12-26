@@ -2,36 +2,54 @@ import { useEffect, useState } from 'react';
 import { supabase, supabaseConfigured } from '../lib/supabase';
 import { readTrackedOrders, saveTrackedOrders, type TrackedOrder } from './order-tracking';
 
+type TrackingRequest = { id: string; trackingToken: string };
+type TrackingResult = { status?: string; order_number?: number } | null;
+
 export function useOrderTracking() {
   const [orders, setOrders] = useState<TrackedOrder[]>(readTrackedOrders);
   const [connected, setConnected] = useState<Record<string, boolean>>({});
-  const ids = orders.map(o => o.id).join(',');
+  const requestKey = JSON.stringify(orders.map(({ id, trackingToken }) => ({ id, trackingToken })));
+
   useEffect(() => { saveTrackedOrders(orders); }, [orders]);
+
   useEffect(() => {
-    if (!ids || !supabaseConfigured) return;
+    if (!requestKey || requestKey === '[]' || !supabaseConfigured) {
+      setConnected({});
+      return;
+    }
     let active = true;
     let busy = false;
     const refresh = async () => {
       if (busy || document.visibilityState === 'hidden') return;
       busy = true;
-      const requested = ids.split(',');
+      const requested = JSON.parse(requestKey) as TrackingRequest[];
       try {
-        const { data, error } = await supabase.from('orders').select('id,status').in('id', requested);
-        if (!active) return;
-        if (error) throw error;
-        const rows = (data || []) as { id: string; status: string }[];
-        setConnected(Object.fromEntries(requested.map(id => [id, rows.some(row => row.id === id)])));
-        setOrders(old => {
-          const next = old.map(order => {
-            const row = rows.find(r => r.id === order.id);
-            return row && typeof row.status === 'string' && row.status !== order.status
-              ? { ...order, status: row.status } : order;
+        const checks = await Promise.all(requested.map(async order => {
+          const { data, error } = await supabase.rpc('track_customer_order', {
+            p_order_id: order.id,
+            p_tracking_token: order.trackingToken
           });
-          return next.every((order, i) => order === old[i]) ? old : next;
+          if (error) throw error;
+          return (data || null) as TrackingResult;
+        }));
+        if (!active) return;
+        setConnected(Object.fromEntries(requested.map((order, index) => [
+          order.id, Boolean(checks[index]?.status)
+        ])));
+        setOrders(old => {
+          const latest = new Map(requested.map((order, index) => [order.id, checks[index]]));
+          const next = old.map(order => {
+            const result = latest.get(order.id);
+            return result?.status && result.status !== order.status
+              ? { ...order, status: result.status } : order;
+          });
+          return next.every((order, index) => order === old[index]) ? old : next;
         });
       } catch {
         if (active) setConnected({});
-      } finally { busy = false; }
+      } finally {
+        busy = false;
+      }
     };
     void refresh();
     const timer = window.setInterval(() => void refresh(), 10000);
@@ -44,9 +62,14 @@ export function useOrderTracking() {
       document.removeEventListener('visibilitychange', onVisible);
       window.removeEventListener('focus', onVisible);
     };
-  }, [ids]);
-  const rememberOrder = (id: string, number: number, status: string) => {
-    setOrders(old => [{ id, number, status, createdAt: Date.now() }, ...old.filter(o => o.id !== id)].slice(0, 5));
+  }, [requestKey]);
+
+  const rememberOrder = (id: string, number: number, status: string, trackingToken: string) => {
+    if (!/^[a-f0-9]{64}$/.test(trackingToken)) return;
+    setOrders(old => [{
+      id, number, status, createdAt: Date.now(), trackingToken
+    }, ...old.filter(order => order.id !== id)].slice(0, 5));
   };
+
   return { orders, connected, rememberOrder };
 }
