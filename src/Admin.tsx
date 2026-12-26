@@ -12,11 +12,10 @@ import {
 } from "./lib/supabase";
 
 type AdminOrder = ReturnType<typeof orderForAdmin>;
-const MANAGER_EMAIL = "raslen.lakrach123456789@gmail.com";
 
 export default function Admin() {
   const [tab, setTab] = useState("Overview");
-  const [email, setEmail] = useState(MANAGER_EMAIL);
+  const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [authSubmitting, setAuthSubmitting] = useState(false);
@@ -103,11 +102,6 @@ export default function Admin() {
   async function sendLogin() {
     setAuthError("");
     const clean = email.trim().toLowerCase();
-
-    if (clean !== MANAGER_EMAIL) {
-      setAuthError("Use the authorized SCOOD administrator email.");
-      return;
-    }
 
     if (!password) {
       setAuthError("Enter your manager password.");
@@ -254,7 +248,7 @@ export default function Admin() {
             <input
               type="email"
               value={email}
-              autoComplete="username"
+              autoComplete="email"
               onChange={e => setEmail(e.target.value)}
               required
             />
