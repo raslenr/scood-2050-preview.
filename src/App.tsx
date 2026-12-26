@@ -189,22 +189,34 @@ function CustomerApp() {
     }
     setSubmitting(true);
     try {
-      const { data, error } = await supabase.rpc(club.isMember ? "club_submit_order" : "submit_customer_order", {
+      const orderArgs = {
         p_customer: customer.trim(),
         p_items: Object.entries(grouped).map(([id, quantity]) => ({ id: Number(id), quantity })),
         p_table_label: customer.trim(),
         p_customer_phone: null,
         p_notes: notes || null,
         p_idempotency_key: orderAttemptRef.current.key
-      });
+      };
+      const trackedFunction = club.isMember ? "club_submit_order_tracked" : "submit_customer_order_tracked";
+      let { data, error } = await supabase.rpc(trackedFunction, orderArgs);
+      const trackedFunctionMissing = error && (
+        error.code === "PGRST202" || /could not find the function|schema cache/i.test(error.message)
+      );
+      if (trackedFunctionMissing) {
+        const legacyFunction = club.isMember ? "club_submit_order" : "submit_customer_order";
+        const legacy = await supabase.rpc(legacyFunction, orderArgs);
+        data = legacy.data;
+        error = legacy.error;
+      }
       if (error) throw error;
       if (club.isMember) void club.refresh();
       setCart([]);
       setCustomer("");
       orderAttemptRef.current = null;
       setSuccess(`${t.success}${data?.order_number ? ` (#${data.order_number})` : ""}`);
-      if (typeof data?.id === "string" && Number.isFinite(Number(data.order_number))) {
-        tracking.rememberOrder(data.id, Number(data.order_number), data.status || "New");
+      if (typeof data?.id === "string" && Number.isFinite(Number(data.order_number)) &&
+          typeof data?.tracking_token === "string" && /^[a-f0-9]{64}$/.test(data.tracking_token)) {
+        tracking.rememberOrder(data.id, Number(data.order_number), data.status || "New", data.tracking_token);
         setCartOpen(false);
         setTrackingOpen(true);
       }
