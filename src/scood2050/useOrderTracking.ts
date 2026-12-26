@@ -25,21 +25,25 @@ export function useOrderTracking() {
       const requested = JSON.parse(requestKey) as TrackingRequest[];
       try {
         const checks = await Promise.all(requested.map(async order => {
-          const { data, error } = await supabase.rpc('track_customer_order', {
-            p_order_id: order.id,
-            p_tracking_token: order.trackingToken
-          });
-          if (error) throw error;
-          return (data || null) as TrackingResult;
+          try {
+            const { data, error } = await supabase.rpc('track_customer_order', {
+              p_order_id: order.id,
+              p_tracking_token: order.trackingToken
+            });
+            if (error) return null;
+            return (data || null) as TrackingResult;
+          } catch {
+            return null;
+          }
         }));
         if (!active) return;
         setConnected(Object.fromEntries(requested.map((order, index) => [
           order.id, Boolean(checks[index]?.status)
         ])));
         setOrders(old => {
-          const latest = new Map(requested.map((order, index) => [order.id, checks[index]]));
           const next = old.map(order => {
-            const result = latest.get(order.id);
+            const index = requested.findIndex(request => request.id === order.id);
+            const result = index >= 0 ? checks[index] : null;
             return result?.status && result.status !== order.status
               ? { ...order, status: result.status } : order;
           });
