@@ -52,7 +52,7 @@ export default function Admin() {
   const [imageError, setImageError] = useState("");
   const [notice, setNotice] = useState("Connecting to SCOOD cloud workspace…");
   const [saving, setSaving] = useState(false);
-  const audioRef = useRef<AudioContext | null>(null);
+  const audioRef = useRef<HTMLAudioElement | null>(null);
   const orderIdsRef = useRef(new Set<string>());
 
   const syncOrders = useCallback(async () => {
@@ -62,14 +62,18 @@ export default function Admin() {
     if (initialOrdersLoadedRef.current) {
       const hasNewOrder = [...ids].some(id => !orderIdsRef.current.has(id));
       if (hasNewOrder && soundRef.current) {
-        try {
-          if (!audioRef.current || audioRef.current.state !== "running") {
-            setNotice("New order received. Click “Enable sound” to unlock browser audio.");
-          } else {
-            playOrderTone(audioRef.current);
+        const audio = audioRef.current;
+        if (!audio) {
+          setNotice("New order received. Click Enable sound to unlock browser audio.");
+        } else {
+          try {
+            audio.currentTime = 0;
+            void audio.play().catch(() => {
+              setNotice("New order received. Click Enable sound to unlock browser audio.");
+            });
+          } catch {
+            setNotice("New order received. Click Enable sound to unlock browser audio.");
           }
-        } catch {
-          setNotice("New order received. Click “Enable sound” to unlock browser audio.");
         }
       }
     } else {
@@ -111,19 +115,31 @@ export default function Admin() {
       setSound(false);
       soundRef.current = false;
       setSoundPreferred(false);
+      audioRef.current?.pause();
+      if (audioRef.current) audioRef.current.currentTime = 0;
       try { window.localStorage.setItem("scood-admin-sound", "off"); } catch {}
       return;
     }
+
     try {
-      if (!audioRef.current) audioRef.current = new AudioContext();
-      await audioRef.current.resume();
-      playOrderTone(audioRef.current);
+      const audio = audioRef.current || new Audio("/sounds/order-alert.mp3");
+      audio.preload = "auto";
+      audio.currentTime = 0;
+      await audio.play();
+      audio.pause();
+      audio.currentTime = 0;
+      audioRef.current = audio;
+
       setSound(true);
       soundRef.current = true;
       setSoundPreferred(true);
       try { window.localStorage.setItem("scood-admin-sound", "on"); } catch {}
       setNotice("Order sound enabled for this browser session.");
     } catch {
+      if (audioRef.current) {
+        audioRef.current.pause();
+        audioRef.current.currentTime = 0;
+      }
       setSound(false);
       soundRef.current = false;
       setNotice("Browser blocked audio. Click Enable sound again and check the tab is not muted.");
@@ -472,23 +488,6 @@ export default function Admin() {
       </div></div>}
     </div>
   );
-}
-
-function playOrderTone(context: AudioContext) {
-  const start = context.currentTime;
-  [0, 0.28].forEach(delay => {
-    const oscillator = context.createOscillator();
-    const gain = context.createGain();
-    oscillator.type = "sine";
-    oscillator.frequency.setValueAtTime(880, start + delay);
-    gain.gain.setValueAtTime(0.0001, start + delay);
-    gain.gain.exponentialRampToValueAtTime(0.12, start + delay + 0.02);
-    gain.gain.exponentialRampToValueAtTime(0.0001, start + delay + 0.2);
-    oscillator.connect(gain);
-    gain.connect(context.destination);
-    oscillator.start(start + delay);
-    oscillator.stop(start + delay + 0.21);
-  });
 }
 
 function OrderRow({ order, onStatus }: { order: AdminOrder; onStatus: (id: string, status: string) => void }) {
