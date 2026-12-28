@@ -1,9 +1,10 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { lazy, Suspense, useCallback, useEffect, useRef, useState } from "react";
 import "./Admin.css";
 import { productImageSrc } from "./lib/product-image";
-import { BusinessAnalytics } from "./components/BusinessAnalytics";
-import { CategoryManager } from "./components/CategoryManager";
-import { ClubAdmin } from "./club/ClubAdmin";
+const BusinessAnalytics = lazy(() => import("./components/BusinessAnalytics").then(module => ({ default: module.BusinessAnalytics })));
+const CategoryManager = lazy(() => import("./components/CategoryManager").then(module => ({ default: module.CategoryManager })));
+const ClubAdmin = lazy(() => import("./club/ClubAdmin").then(module => ({ default: module.ClubAdmin })));
+const AdminTabFallback = () => <div className="panel">Loading workspace section…</div>;
 import { MENU_CATEGORY_KEYS, categoryLabel } from "./lib/menu-categories";
 import {
   supabase, supabaseConfigured, requireScoodManager, loadManagerProducts,
@@ -442,11 +443,11 @@ export default function Admin() {
             </table></div>
             {matchingProducts.length === 0 && <p role="status">{query ? "No products match your search." : "No products to display."}</p>}
           </div>}
-          {tab === "Categories" && <CategoryManager products={products} busy={saving}
+          {tab === "Categories" && <Suspense fallback={<AdminTabFallback />}><CategoryManager products={products} busy={saving}
             onCreate={openAdd} onMove={(id, target)=>updateCategoryProduct(id, target)}
-            onUnpublish={id=>updateCategoryProduct(id)} />}
-          {tab === "Analytics" && <BusinessAnalytics refreshKey={orders}/>}
-          {tab === "SCOOD Club" && <ClubAdmin products={products}/>}
+            onUnpublish={id=>updateCategoryProduct(id)} /></Suspense>}
+          {tab === "Analytics" && <Suspense fallback={<AdminTabFallback />}><BusinessAnalytics refreshKey={orders}/></Suspense>}
+          {tab === "SCOOD Club" && <Suspense fallback={<AdminTabFallback />}><ClubAdmin products={products}/></Suspense>}
           {tab === "Settings" && <div className="panel"><h2>Workspace settings</h2><div className="setting-row"><div><strong>Order sound alerts</strong><p>Play a sound when a new order arrives.</p></div><button className="sound-button" onClick={()=>void toggleSound()}>{sound?"Enabled":soundPreferred?"Enable sound":"Disabled"}</button></div><div className="setting-row"><div><strong>Signed-in manager</strong><p>{managerName}</p></div><span>AUTHORIZED</span></div><div className="setting-row"><div><strong>Database connection</strong><p>Supabase · Realtime enabled</p></div><span className="available">LIVE</span></div></div>}
           <div className="admin-status">{notice}</div>
         </div>
