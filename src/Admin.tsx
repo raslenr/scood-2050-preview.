@@ -83,6 +83,25 @@ export default function Admin() {
     await syncOrders();
   }, [syncOrders]);
 
+  const pollRecentOrders = useCallback(async () => {
+    const { data, error } = await supabase.from("orders")
+      .select("id,status")
+      .order("created_at", { ascending: false })
+      .limit(50);
+    if (error) throw error;
+    const recent = (data || []) as { id: string; status: string }[];
+    const knownIds = orderIdsRef.current;
+    if (recent.some(order => !knownIds.has(order.id))) {
+      await syncOrders();
+      return;
+    }
+    const statuses = new Map(recent.map(order => [order.id, order.status]));
+    setOrders(current => current.map(order => {
+      const status = statuses.get(order.uuid);
+      return status && status !== order.status ? { ...order, status } : order;
+    }));
+  }, [syncOrders]);
+
   useEffect(() => { soundRef.current = sound; }, [sound]);
 
   async function toggleSound() {
@@ -141,7 +160,7 @@ export default function Admin() {
     const reloadOrders = async () => {
       if (orderSyncBusy || document.visibilityState === "hidden") return;
       orderSyncBusy = true;
-      try { await syncOrders(); }
+      try { await pollRecentOrders(); }
       catch (e) { if (active) setNotice(e instanceof Error ? e.message : "Could not sync incoming orders."); }
       finally { orderSyncBusy = false; }
     };
@@ -149,8 +168,8 @@ export default function Admin() {
     const channel = supabase.channel("scood-admin-live")
       .on("postgres_changes", { event: "*", schema: "public", table: "products" }, reloadCatalogue)
       .on("postgres_changes", { event: "*", schema: "public", table: "categories" }, reloadCatalogue)
-      .on("postgres_changes", { event: "*", schema: "public", table: "orders" }, () => void reloadOrders())
-      .on("postgres_changes", { event: "*", schema: "public", table: "order_items" }, () => void reloadOrders())
+      .on("postgres_changes", { event: "*", schema: "public", table: "orders" }, () => void syncOrders())
+      .on("postgres_changes", { event: "*", schema: "public", table: "order_items" }, () => void syncOrders())
       .subscribe(status => {
         if (!active) return;
         setRealtimeStatus(status);
@@ -169,7 +188,7 @@ export default function Admin() {
       window.removeEventListener("focus", onVisible);
       void supabase.removeChannel(channel);
     };
-  }, [authenticated, refresh, syncOrders]);
+  }, [authenticated, refresh, syncOrders, pollRecentOrders]);
 
   async function sendLogin() {
     setAuthError("");
