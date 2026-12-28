@@ -1,6 +1,6 @@
-import { useEffect, useRef, useState } from "react";
+import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import "./App.css";
-import Admin from "./Admin";
+const Admin = lazy(() => import("./Admin"));
 import { readSharedProducts } from "./catalogue";
 import { supabase, supabaseConfigured, loadPublicProducts, loadPublicCategories } from "./lib/supabase";
 import { productImageSrc } from "./lib/product-image";
@@ -68,7 +68,7 @@ const translations = {
 };
 
 export default function App() {
-  if (window.location.pathname.startsWith("/admin")) return <Admin />;
+  if (window.location.pathname.startsWith("/admin")) return <Suspense fallback={<div style={{minHeight:"100vh",display:"grid",placeItems:"center",fontFamily:"system-ui"}}>Loading SCOOD Manager…</div>}><Admin /></Suspense>;
   return <CustomerApp />;
 }
 
