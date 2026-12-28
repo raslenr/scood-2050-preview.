@@ -50,7 +50,7 @@ export default function Admin() {
   const [imageError, setImageError] = useState("");
   const [notice, setNotice] = useState("Connecting to SCOOD cloud workspace…");
   const [saving, setSaving] = useState(false);
-  const audioRef = useRef<HTMLAudioElement | null>(null);
+  const audioRef = useRef<AudioContext | null>(null);
   const orderIdsRef = useRef(new Set<string>());
 
   const syncOrders = useCallback(async () => {
@@ -61,14 +61,11 @@ export default function Admin() {
       const hasNewOrder = [...ids].some(id => !orderIdsRef.current.has(id));
       if (hasNewOrder && soundRef.current) {
         try {
-          if (!audioRef.current) {
-            audioRef.current = new Audio("/sounds/order-alert.mp3");
-            audioRef.current.preload = "auto";
-          }
-          audioRef.current.currentTime = 0;
-          void audioRef.current.play().catch(() => {
+          if (!audioRef.current || audioRef.current.state !== "running") {
             setNotice("New order received. Click “Enable sound” to unlock browser audio.");
-          });
+          } else {
+            playOrderTone(audioRef.current);
+          }
         } catch {
           setNotice("New order received. Click “Enable sound” to unlock browser audio.");
         }
@@ -97,12 +94,9 @@ export default function Admin() {
       return;
     }
     try {
-      if (!audioRef.current) {
-        audioRef.current = new Audio("/sounds/order-alert.mp3");
-        audioRef.current.preload = "auto";
-      }
-      audioRef.current.currentTime = 0;
-      await audioRef.current.play();
+      if (!audioRef.current) audioRef.current = new AudioContext();
+      await audioRef.current.resume();
+      playOrderTone(audioRef.current);
       setSound(true);
       soundRef.current = true;
       setSoundPreferred(true);
@@ -457,6 +451,23 @@ export default function Admin() {
       </div></div>}
     </div>
   );
+}
+
+function playOrderTone(context: AudioContext) {
+  const start = context.currentTime;
+  [0, 0.28].forEach(delay => {
+    const oscillator = context.createOscillator();
+    const gain = context.createGain();
+    oscillator.type = "sine";
+    oscillator.frequency.setValueAtTime(880, start + delay);
+    gain.gain.setValueAtTime(0.0001, start + delay);
+    gain.gain.exponentialRampToValueAtTime(0.12, start + delay + 0.02);
+    gain.gain.exponentialRampToValueAtTime(0.0001, start + delay + 0.2);
+    oscillator.connect(gain);
+    gain.connect(context.destination);
+    oscillator.start(start + delay);
+    oscillator.stop(start + delay + 0.21);
+  });
 }
 
 function OrderRow({ order, onStatus }: { order: AdminOrder; onStatus: (id: string, status: string) => void }) {
