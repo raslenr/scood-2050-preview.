@@ -33,6 +33,11 @@ export default function Admin() {
   const [editing, setEditing] = useState<DbProduct | null>(null);
   const [formOpen, setFormOpen] = useState(false);
   const [sound, setSound] = useState(false);
+  const [soundPreferred, setSoundPreferred] = useState(() => {
+    try { return window.localStorage.getItem("scood-admin-sound") === "on"; } catch { return false; }
+  });
+  const soundRef = useRef(false);
+  const initialOrdersLoadedRef = useRef(false);
   const [name, setName] = useState("");
   const [ar, setAr] = useState("");
   const [category, setCategory] = useState("Coffee");
@@ -48,17 +53,67 @@ export default function Admin() {
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const orderIdsRef = useRef(new Set<string>());
 
-  const refresh = useCallback(async () => {
-    const [p, o] = await Promise.all([loadManagerProducts(), loadManagerOrders()]);
-    setProducts(p);
-    const mapped = o.map(orderForAdmin);
+  const syncOrders = useCallback(async () => {
+    const rows = await loadManagerOrders();
+    const mapped = rows.map(orderForAdmin);
     const ids = new Set(mapped.map(x => x.uuid));
-    if (sound && [...ids].some(id => !orderIdsRef.current.has(id))) {
-      try { if (!audioRef.current) audioRef.current = new Audio("/sounds/order-alert.mp3"); void audioRef.current.play(); } catch {}
+    if (initialOrdersLoadedRef.current) {
+      const hasNewOrder = [...ids].some(id => !orderIdsRef.current.has(id));
+      if (hasNewOrder && soundRef.current) {
+        try {
+          if (!audioRef.current) {
+            audioRef.current = new Audio("/sounds/order-alert.mp3");
+            audioRef.current.preload = "auto";
+          }
+          audioRef.current.currentTime = 0;
+          void audioRef.current.play().catch(() => {
+            setNotice("New order received. Click “Enable sound” to unlock browser audio.");
+          });
+        } catch {
+          setNotice("New order received. Click “Enable sound” to unlock browser audio.");
+        }
+      }
+    } else {
+      initialOrdersLoadedRef.current = true;
     }
     orderIdsRef.current = ids;
     setOrders(mapped);
-  }, [sound]);
+  }, []);
+
+  const refresh = useCallback(async () => {
+    const p = await loadManagerProducts();
+    setProducts(p);
+    await syncOrders();
+  }, [syncOrders]);
+
+  useEffect(() => { soundRef.current = sound; }, [sound]);
+
+  async function toggleSound() {
+    if (sound) {
+      setSound(false);
+      soundRef.current = false;
+      setSoundPreferred(false);
+      try { window.localStorage.setItem("scood-admin-sound", "off"); } catch {}
+      return;
+    }
+    try {
+      if (!audioRef.current) {
+        audioRef.current = new Audio("/sounds/order-alert.mp3");
+        audioRef.current.preload = "auto";
+      }
+      audioRef.current.currentTime = 0;
+      await audioRef.current.play();
+      setSound(true);
+      soundRef.current = true;
+      setSoundPreferred(true);
+      try { window.localStorage.setItem("scood-admin-sound", "on"); } catch {}
+      setNotice("Order sound enabled for this browser session.");
+    } catch {
+      setSound(false);
+      soundRef.current = false;
+      setNotice("Browser blocked audio. Click Enable sound again and check the tab is not muted.");
+    }
+  }
 
   useEffect(() => {
     if (!supabaseConfigured) { setLoading(false); setAuthError("Supabase environment variables are missing."); return; }
@@ -87,18 +142,40 @@ export default function Admin() {
 
   useEffect(() => {
     if (!authenticated) return;
-    const reload = () => void refresh().catch(e => setNotice(e instanceof Error ? e.message : "Could not refresh data"));
+    let active = true;
+    let orderSyncBusy = false;
+    const reloadOrders = async () => {
+      if (orderSyncBusy || document.visibilityState === "hidden") return;
+      orderSyncBusy = true;
+      try { await syncOrders(); }
+      catch (e) { if (active) setNotice(e instanceof Error ? e.message : "Could not sync incoming orders."); }
+      finally { orderSyncBusy = false; }
+    };
+    const reloadCatalogue = () => void refresh().catch(e => setNotice(e instanceof Error ? e.message : "Could not refresh catalogue."));
     const channel = supabase.channel("scood-admin-live")
-      .on("postgres_changes", { event: "*", schema: "public", table: "products" }, reload)
-      .on("postgres_changes", { event: "*", schema: "public", table: "categories" }, reload)
-      .on("postgres_changes", { event: "*", schema: "public", table: "orders" }, reload)
-      .on("postgres_changes", { event: "*", schema: "public", table: "order_items" }, reload)
+      .on("postgres_changes", { event: "*", schema: "public", table: "products" }, reloadCatalogue)
+      .on("postgres_changes", { event: "*", schema: "public", table: "categories" }, reloadCatalogue)
+      .on("postgres_changes", { event: "*", schema: "public", table: "orders" }, () => void reloadOrders())
+      .on("postgres_changes", { event: "*", schema: "public", table: "order_items" }, () => void reloadOrders())
       .subscribe(status => {
+        if (!active) return;
         setRealtimeStatus(status);
-        if (status === "CHANNEL_ERROR" || status === "TIMED_OUT") setNotice("Live updates disconnected. Refresh the page if this continues.");
+        if (status === "CHANNEL_ERROR" || status === "TIMED_OUT") {
+          setNotice("Live channel reconnecting. Automatic order checks remain active.");
+        }
       });
-    return () => { void supabase.removeChannel(channel); };
-  }, [authenticated, refresh]);
+    const poll = window.setInterval(() => void reloadOrders(), 7000);
+    const onVisible = () => { if (document.visibilityState === "visible") void reloadOrders(); };
+    document.addEventListener("visibilitychange", onVisible);
+    window.addEventListener("focus", onVisible);
+    return () => {
+      active = false;
+      window.clearInterval(poll);
+      document.removeEventListener("visibilitychange", onVisible);
+      window.removeEventListener("focus", onVisible);
+      void supabase.removeChannel(channel);
+    };
+  }, [authenticated, refresh, syncOrders]);
 
   async function sendLogin() {
     setAuthError("");
@@ -310,7 +387,7 @@ export default function Admin() {
       </aside>
       <main className="admin-main">
         <header className="admin-header"><div><span className="admin-muted">SCOOD / WORKSPACE /</span><strong> {tab}</strong></div>
-          <div className="header-actions"><span className="live-indicator">● {realtimeStatus === "SUBSCRIBED" ? "LIVE DATABASE" : `REALTIME ${realtimeStatus}`}</span><button className="sound-button" onClick={()=>setSound(!sound)}>{sound?"♫ Sound ON":"♪ Sound OFF"}</button><a href="/">Customer menu ↗</a><button onClick={()=>void signOut()}>Sign out</button></div>
+          <div className="header-actions"><span className="live-indicator">● {realtimeStatus === "SUBSCRIBED" ? "LIVE DATABASE" : `REALTIME ${realtimeStatus}`}</span><button className="sound-button" onClick={()=>void toggleSound()}>{sound?"♫ Sound ON":soundPreferred?"♪ Enable sound":"♪ Sound OFF"}</button><a href="/">Customer menu ↗</a><button onClick={()=>void signOut()}>Sign out</button></div>
         </header>
         <div className="admin-content">
           <div className="page-heading"><div><span className="admin-muted">MONITOR YOUR BUSINESS</span><h1>{tab}</h1><p>Shared live workspace · Changes sync instantly with the SCOOD QR menu.</p></div>
@@ -357,7 +434,7 @@ export default function Admin() {
             onUnpublish={id=>updateCategoryProduct(id)} />}
           {tab === "Analytics" && <BusinessAnalytics refreshKey={orders}/>}
           {tab === "SCOOD Club" && <ClubAdmin products={products}/>}
-          {tab === "Settings" && <div className="panel"><h2>Workspace settings</h2><div className="setting-row"><div><strong>Order sound alerts</strong><p>Play a sound when a new order arrives.</p></div><button className="sound-button" onClick={()=>setSound(!sound)}>{sound?"Enabled":"Disabled"}</button></div><div className="setting-row"><div><strong>Signed-in manager</strong><p>{managerName}</p></div><span>AUTHORIZED</span></div><div className="setting-row"><div><strong>Database connection</strong><p>Supabase · Realtime enabled</p></div><span className="available">LIVE</span></div></div>}
+          {tab === "Settings" && <div className="panel"><h2>Workspace settings</h2><div className="setting-row"><div><strong>Order sound alerts</strong><p>Play a sound when a new order arrives.</p></div><button className="sound-button" onClick={()=>void toggleSound()}>{sound?"Enabled":soundPreferred?"Enable sound":"Disabled"}</button></div><div className="setting-row"><div><strong>Signed-in manager</strong><p>{managerName}</p></div><span>AUTHORIZED</span></div><div className="setting-row"><div><strong>Database connection</strong><p>Supabase · Realtime enabled</p></div><span className="available">LIVE</span></div></div>}
           <div className="admin-status">{notice}</div>
         </div>
       </main>
