@@ -1,16 +1,17 @@
 import { lazy, Suspense, useCallback, useEffect, useRef, useState } from "react";
 import "./Admin.css";
 import { productImageSrc } from "./lib/product-image";
-const BusinessAnalytics = lazy(() => import("./components/BusinessAnalytics").then(module => ({ default: module.BusinessAnalytics })));
-const CategoryManager = lazy(() => import("./components/CategoryManager").then(module => ({ default: module.CategoryManager })));
-const ClubAdmin = lazy(() => import("./club/ClubAdmin").then(module => ({ default: module.ClubAdmin })));
-const AdminTabFallback = () => <div className="panel">Loading workspace section…</div>;
 import { MENU_CATEGORY_KEYS, categoryLabel } from "./lib/menu-categories";
 import {
   supabase, supabaseConfigured, requireScoodManager, loadManagerProducts,
   loadManagerOrders, orderForAdmin,
   type DbProduct
 } from "./lib/supabase";
+
+const BusinessAnalytics = lazy(() => import("./components/BusinessAnalytics").then(module => ({ default: module.BusinessAnalytics })));
+const CategoryManager = lazy(() => import("./components/CategoryManager").then(module => ({ default: module.CategoryManager })));
+const ClubAdmin = lazy(() => import("./club/ClubAdmin").then(module => ({ default: module.ClubAdmin })));
+const AdminTabFallback = () => <div className="panel">Loading workspace section…</div>;
 
 type AdminOrder = ReturnType<typeof orderForAdmin>;
 const MANAGER_EMAIL = "raslen.lakrach123456789@gmail.com";
